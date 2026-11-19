@@ -1,0 +1,34 @@
+name: Build and publish image
+
+on:
+  push:
+    branches: [main]
+    paths: [Containerfile, .github/workflows/build.yml]
+  # Every Monday: picks up the newest Chrome and odoo:17
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/odoo17-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          IMAGE=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          docker build --pull \
+            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+            -t "$IMAGE:latest" -t "$IMAGE:$(date -u +%Y-%m-%d)" -f Containerfile .
+      - name: Check Chrome runs inside the image
+        run: docker run --rm --entrypoint google-chrome "$IMAGE:latest" --headless=new --no-sandbox --dump-dom about:blank
+      - name: Push (latest + dated tag to roll back to)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push --all-tags "$IMAGE"
