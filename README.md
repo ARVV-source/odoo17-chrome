@@ -1,5 +1,8 @@
 # odoo17-chrome
 
+[![Build](https://img.shields.io/github/actions/workflow/status/ARVV-source/odoo17-chrome/build.yml?style=flat-square&label=weekly%20build)](https://github.com/ARVV-source/odoo17-chrome/actions/workflows/build.yml)
+![Odoo 17](https://img.shields.io/badge/Odoo-17-714B67?style=flat-square&logo=odoo&logoColor=white)
+
 The official `odoo:17` image with Google Chrome already installed, so Odoo's browser tests
 (`HttpCase.browser_js`, tours) run in CI without installing Chrome on every run.
 
